@@ -1,0 +1,64 @@
+#!/bin/sh
+
+set -eu
+
+if [ "${1:-}" = "--open-markdown" ]; then
+  path=$2
+  pane_id=$3
+  cwd=$4
+
+  # Let Quick Select restore its temporary layout before focusing the reader tab.
+  sleep 0.2
+  export HERDR_ACTIVE_PANE_ID=$pane_id
+  export HERDR_ACTIVE_PANE_CWD=$cwd
+  exec "${XDG_CONFIG_HOME:-$HOME/.config}/herdr/scripts/herdr-open" tab yomu "$path"
+fi
+
+value=${1:-}
+pane_id=${2:-}
+cwd=${3:-}
+
+if [ -z "$value" ]; then
+  echo "herdr-open-document: no URL or path was selected" >&2
+  exit 2
+fi
+
+case "$value" in
+  http://* | https://* | file://*)
+    exec open "$value"
+    ;;
+esac
+
+case "$value" in
+  /*) path=$value ;;
+  ~/*) path=${HOME}/${value#\~/} ;;
+  *)
+    if [ -z "$cwd" ]; then
+      echo "herdr-open-document: cannot resolve relative path without a pane cwd" >&2
+      exit 1
+    fi
+    path=${cwd%/}/$value
+    ;;
+esac
+
+if [ ! -f "$path" ]; then
+  echo "herdr-open-document: file not found: $path" >&2
+  exit 1
+fi
+
+case "$path" in
+  *.[Hh][Tt][Mm] | *.[Hh][Tt][Mm][Ll])
+    exec open "$path"
+    ;;
+  *.[Mm][Dd] | *.[Mm][Aa][Rr][Kk][Dd][Oo][Ww][Nn])
+    if [ -z "$pane_id" ]; then
+      echo "herdr-open-document: no source Herdr pane" >&2
+      exit 1
+    fi
+    ("$0" --open-markdown "$path" "$pane_id" "$cwd") >/dev/null 2>&1 &
+    ;;
+  *)
+    echo "herdr-open-document: unsupported file type: $path" >&2
+    exit 1
+    ;;
+esac

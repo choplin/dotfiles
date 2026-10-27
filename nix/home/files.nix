@@ -29,6 +29,12 @@ in {
     "herdr/scripts/herdr-open" = {
       source = link "${configDir}/dot_config/herdr/scripts/herdr-open";
     };
+    "herdr/scripts/herdr-open-document" = {
+      source = link "${configDir}/dot_config/herdr/scripts/herdr-open-document";
+    };
+    "herdr/plugins/config/choplin.quickselect/config.toml" = {
+      source = link "${configDir}/dot_config/herdr/quickselect.toml";
+    };
     "gh".source = link "${configDir}/dot_config/gh";
     "delta".source = link "${configDir}/dot_config/delta";
     "3d-print".source = link "${configDir}/dot_config/3d-print";

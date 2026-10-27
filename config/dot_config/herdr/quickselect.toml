@@ -1,0 +1,25 @@
+[[selectors]]
+id = "document"
+label = "HTML or Markdown"
+regex = '''(?i)(~|\.{1,2}|/)?[A-Za-z0-9_./@:+~-]+\.(html?|md|markdown)\b'''
+priority = 20
+
+[[actions]]
+id = "open-document"
+label = "Open URL or document"
+type = "exec"
+argv = [
+  "/bin/sh",
+  "-c",
+  '''exec "${XDG_CONFIG_HOME:-$HOME/.config}/herdr/scripts/herdr-open-document" "$1" "$2" "$3"''',
+  "herdr-open-document",
+  "${value}",
+  "${pane_id}",
+  "${cwd}",
+]
+
+[[commands]]
+id = "open-url"
+label = "Open URL or document"
+selectors = ["url", "document"]
+action = "open-document"

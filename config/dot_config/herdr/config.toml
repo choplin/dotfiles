@@ -48,7 +48,7 @@ description = "Split pane at active pane cwd"
 key = "ctrl+shift+p"
 type = "plugin_action"
 command = "choplin.quickselect.open-url"
-description = "Open visible URL"
+description = "Open visible URL or document"
 
 [[keys.command]]
 key = "ctrl+shift+x"
