@@ -32,6 +32,7 @@ run = "git-diff json"
 [opener]
 treemd = [{ run = "treemd %s1", block = true, for = "unix", desc = "Treemd" }]
 glow = [{ run = 'glow -p "$1"', block = true, for = "unix", desc = "Glow" }]
+yomu = [{ run = "yomu %s1", block = true, for = "unix", desc = "Yomu" }]
 
 [open]
-prepend_rules = [{ url = "*.md", use = ["edit", "reveal", "treemd", "glow"] }]
+prepend_rules = [{ url = "*.md", use = ["edit", "reveal", "yomu", "treemd", "glow"] }]

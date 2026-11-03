@@ -73,6 +73,11 @@ on = ["V"]
 run = 'shell --block -- glow -p "$0"'
 desc = "Open markdown with glow"
 
+[[mgr.prepend_keymap]]
+on = ["Y"]
+run = "shell --block -- yomu %h"
+desc = "Open markdown with yomu"
+
 [[input.prepend_keymap]]
 on = "<Esc>"
 run = "close"
