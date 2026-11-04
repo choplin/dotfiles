@@ -10,7 +10,7 @@
     text = ''
       set -euo pipefail
 
-      max_age_days="''${CARGO_TARGET_MAX_AGE_DAYS:-30}"
+      max_age_days="''${CARGO_TARGET_MAX_AGE_DAYS:-7}"
       dry_run=false
 
       if [[ "''${1:-}" == "--dry-run" ]]; then
