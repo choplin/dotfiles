@@ -53,3 +53,13 @@ customCommands:
     context: commitFiles
     description: blame file at tree
     output: terminal
+  - key: Y
+    command: yomu {{.SelectedFile.Name | quote}}
+    context: files
+    description: Markdownをyomuで表示
+    output: terminal
+  - key: Y
+    command: git show {{.SelectedCommit.Hash | quote}}:{{.SelectedCommitFile.Name | quote}} | yomu -
+    context: commitFiles
+    description: コミット内のMarkdownをyomuで表示
+    output: terminal
