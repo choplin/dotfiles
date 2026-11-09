@@ -31,8 +31,6 @@
 
   environment.systemPackages = with pkgs; [
     google-chrome
-    wezterm
-    wezterm.terminfo
   ];
 
   fonts.packages = with pkgs; [
