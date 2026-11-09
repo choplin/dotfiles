@@ -1,5 +1,13 @@
-{pkgs, lib, ...}: let
-  editorTools = import ./editor-language-tools.nix {inherit pkgs lib;};
+{
+  pkgs,
+  lib,
+  weeklyPkgs,
+  ...
+}: let
+  editorTools = import ./editor-language-tools.nix {
+    inherit pkgs lib;
+    heavyPkgs = weeklyPkgs;
+  };
 
   ts = pkgs.vimPlugins.nvim-treesitter;
 

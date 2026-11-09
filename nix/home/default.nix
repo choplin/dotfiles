@@ -5,6 +5,7 @@
   homeDirectory,
   rootDir,
   skillValidator,
+  weeklyPkgs,
   ...
 }: {
   nixpkgs.config.allowUnfree = true;
@@ -101,7 +102,9 @@
       tokei
       treemd
       tree-sitter
-      voicevox-engine
+      # The latest nixpkgs revision fails to build this package. The weekly
+      # snapshot carries the fixed pyworld dependency and builds successfully.
+      weeklyPkgs.voicevox-engine
       watchexec
       wget
       # Build with nodejs_22: default nodejs_24 crashes wrangler's tsup build

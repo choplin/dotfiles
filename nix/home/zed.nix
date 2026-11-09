@@ -1,5 +1,13 @@
-{pkgs, lib, ...}: let
-  editorTools = import ./editor-language-tools.nix {inherit pkgs lib;};
+{
+  pkgs,
+  lib,
+  weeklyPkgs,
+  ...
+}: let
+  editorTools = import ./editor-language-tools.nix {
+    inherit pkgs lib;
+    heavyPkgs = weeklyPkgs;
+  };
 
   # Shared common-language tools plus Zed-only extras kept off the global PATH.
   # JVM tools (Metals/JDK) are intentionally omitted — Scala/Java/Kotlin are out of scope.

@@ -4,7 +4,11 @@
 # Editors select languages, get a deduplicated package list, and inject the
 # resulting bin directory onto the *end* of the inherited PATH so a
 # project/devShell executable wins over the common fallback.
-{pkgs, lib}: let
+{
+  pkgs,
+  lib,
+  heavyPkgs ? pkgs,
+}: let
   roles = ["lsp" "formatter" "linter" "runtime"];
 
   # Common languages for on-demand review / light edit. Python and
@@ -48,7 +52,9 @@
     };
 
     markdown = {
-      lsp = [pkgs.marksman];
+      # marksman pulls in a full .NET source bootstrap on a cache miss, so use
+      # the slower-moving weekly package set whose closure is already cached.
+      lsp = [heavyPkgs.marksman];
       formatter = [pkgs.markdownlint-cli2];
       linter = [pkgs.markdownlint-cli2];
       runtime = [];

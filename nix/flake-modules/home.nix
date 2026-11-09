@@ -7,8 +7,11 @@
       inherit system;
       overlays = [
         inputs.neovim-nightly-overlay.overlays.default
-        (import ../overlays/pyworld-pkg-resources.nix)
       ];
+    };
+    weeklyPkgs = import inputs.nixpkgs-weekly {
+      inherit system;
+      config.allowUnfree = true;
     };
     selfTools = import ../self-tools {
       inherit inputs system;
@@ -17,7 +20,7 @@
     inputs.home-manager.lib.homeManagerConfiguration {
       inherit pkgs;
       extraSpecialArgs = {
-        inherit rootDir selfTools;
+        inherit rootDir selfTools weeklyPkgs;
         inherit (machine) username homeDirectory;
         # Prebuilt AI-agent CLIs (claude-code, codex, cursor-agent) from
         # numtide/llm-agents.nix, served via cache.numtide.com.

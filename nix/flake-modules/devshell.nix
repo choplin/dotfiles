@@ -25,6 +25,14 @@
           '';
         }
         {
+          name = "update-heavy-packages";
+          help = "Bump the weekly nixpkgs input for expensive-to-build packages and rebuild";
+          command = ''
+            nix flake update nixpkgs-weekly
+            home-manager switch --flake .
+          '';
+        }
+        {
           name = "update-all";
           help = "Update all flake inputs and rebuild";
           command = ''
