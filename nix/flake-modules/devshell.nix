@@ -41,6 +41,11 @@
             home-manager switch --flake .
           '';
         }
+        {
+          name = "clean-nix-store";
+          help = "Delete Nix generations older than 30 days and collect garbage";
+          command = "nix-collect-garbage --delete-older-than 30d";
+        }
       ];
     };
   };
