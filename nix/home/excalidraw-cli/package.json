@@ -1,0 +1,8 @@
+{
+  "name": "excalidraw-cli-nix",
+  "private": true,
+  "version": "0.0.0",
+  "dependencies": {
+    "@excalidraw/cli": "0.3.0"
+  }
+}

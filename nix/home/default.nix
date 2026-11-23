@@ -14,6 +14,7 @@
     ./agent-local-context.nix
     ./claude-sessions.nix
     ./darwin
+    ./excalidraw-cli
     ./files.nix
     ./gh
     ./kimi-code
