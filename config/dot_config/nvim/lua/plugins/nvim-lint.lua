@@ -14,6 +14,10 @@ return {
       markdown = { "markdownlint-cli2" },
     }
 
+    -- Editor-wide markdownlint base config; project configs override it.
+    local mdl = lint.linters["markdownlint-cli2"]
+    mdl.args = { "--config", vim.fn.stdpath("config") .. "/markdownlint-cli2.jsonc", "-" }
+
     -- Debounced lint on save/read/insert leave
     local timer = vim.uv.new_timer()
     vim.api.nvim_create_autocmd({ "BufWritePost", "BufReadPost", "InsertLeave" }, {

@@ -45,6 +45,10 @@ return {
       },
       formatters = {
         ["biome-check"] = { require_cwd = true },
+        -- Editor-wide markdownlint base config; project configs override it.
+        ["markdownlint-cli2"] = {
+          prepend_args = { "--config", vim.fn.stdpath("config") .. "/markdownlint-cli2.jsonc" },
+        },
         -- Project-local only: skip quietly when the tool / cwd marker is absent.
         ruff_format = { require_cwd = true },
         ruff_fix = { require_cwd = true },

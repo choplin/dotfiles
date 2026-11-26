@@ -1,0 +1,8 @@
+// Editor-wide base config for markdownlint-cli2 (passed via --config).
+// Project .markdownlint* / .markdownlint-cli2.* files still layer on top.
+{
+  "config": {
+    // Line length: prose is soft-wrapped.
+    "MD013": false
+  }
+}
