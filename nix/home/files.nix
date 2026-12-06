@@ -59,6 +59,10 @@ in {
       force = true;
     };
     ".codex/hooks.json".source = link "${configDir}/dot_codex/hooks.json";
+    ".codex/rex-codex-resume.sh" = {
+      source = link "${configDir}/dot_codex/rex-codex-resume.sh";
+      force = true;
+    };
     # ~/.claude/* -> config/dot_claude/* (individual files to allow Claude to add its own)
     ".claude/CLAUDE.md".source = link "${configDir}/dot_claude/CLAUDE.md";
     ".claude/settings.json".source = link "${configDir}/dot_claude/settings.json";

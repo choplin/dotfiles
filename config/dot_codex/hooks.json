@@ -32,6 +32,15 @@
             "statusMessage": "Loading Rex terminal context"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/.codex/rex-codex-resume.sh\"",
+            "timeout": 5
+          }
+        ]
       }
     ]
   }
