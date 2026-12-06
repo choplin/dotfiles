@@ -137,3 +137,5 @@ CONTINUITY.md
 .cargo
 
 skills-lock.json
+
+**/.claude/settings.local.json
