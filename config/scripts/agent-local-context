@@ -26,6 +26,22 @@ if [[ -z "$context" ]]; then
   exit 0
 fi
 
+shared_dir="${XDG_CONFIG_HOME:-$HOME/.config}/agent-context"
+include_pattern='^[[:blank:]]*<!--[[:blank:]]+include:[[:blank:]]+([[:alnum:]_-]+\.md)[[:blank:]]+-->[[:blank:]]*$'
+context=$(
+  while IFS= read -r line; do
+    if [[ "$line" =~ $include_pattern ]]; then
+      fragment="$shared_dir/${BASH_REMATCH[1]}"
+      if [[ -f "$fragment" && -r "$fragment" ]]; then
+        printf '%s\n' "$(<"$fragment")"
+        continue
+      fi
+      printf 'Cannot read local context include: %s\n' "$fragment" >&2
+    fi
+    printf '%s\n' "$line"
+  done <<< "$context"
+)
+
 message=$(printf \
   'Repository-local context loaded from %s:\n\n%s' \
   "$context_file" \
