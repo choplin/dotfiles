@@ -84,7 +84,8 @@
     docker = {
       lsp = [pkgs.docker-language-server];
       formatter = [];
-      linter = [pkgs.hadolint];
+      # The weekly package has a compatible Haskell dependency set on Darwin.
+      linter = [heavyPkgs.hadolint];
       runtime = [];
     };
   };
