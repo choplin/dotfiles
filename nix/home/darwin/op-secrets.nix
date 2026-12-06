@@ -20,7 +20,7 @@
 
   templateContent = lib.concatStringsSep "\n" templateLines + "\n";
 in {
-  config = lib.mkIf pkgs.stdenv.isDarwin {
+  config = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     xdg.dataFile."zsh/op-secrets.tpl".text = templateContent;
   };
 }

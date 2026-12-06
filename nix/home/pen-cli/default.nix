@@ -32,7 +32,7 @@
   pen-new = pkgs.writeShellApplication {
     name = "pen-new";
     runtimeInputs = [pkgs.coreutils]
-      ++ pkgs.lib.optionals pkgs.stdenv.isLinux [pkgs.xdg-utils];
+      ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [pkgs.xdg-utils];
     text = ''
       open_after_create=false
       target=
@@ -82,7 +82,7 @@
       echo "Created .pen file: $target"
 
       if [[ "$open_after_create" == true ]]; then
-        ${if pkgs.stdenv.isDarwin then "open" else "xdg-open"} "$target"
+        ${if pkgs.stdenv.hostPlatform.isDarwin then "open" else "xdg-open"} "$target"
       fi
     '';
   };

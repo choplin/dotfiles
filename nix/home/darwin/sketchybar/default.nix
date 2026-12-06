@@ -4,7 +4,7 @@
   config,
   ...
 }: {
-  config = lib.mkIf pkgs.stdenv.isDarwin {
+  config = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     programs.sketchybar = {
       enable = true;
 

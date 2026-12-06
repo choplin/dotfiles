@@ -44,7 +44,7 @@
   };
 in {
   programs.aerospace = {
-    enable = pkgs.stdenv.isDarwin;
+    enable = pkgs.stdenv.hostPlatform.isDarwin;
     launchd.enable = true;
     settings = {
       config-version = 2;

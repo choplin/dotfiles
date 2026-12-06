@@ -3,7 +3,7 @@
   lib,
   ...
 }: {
-  config = lib.mkIf pkgs.stdenv.isLinux {
+  config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     programs.gpg.enable = true;
 
     services.gpg-agent = {

@@ -6,7 +6,7 @@
   scriptsDir = ../../../config/scripts/darwin;
 in {
   # imports cannot be conditional.
-  # Each module is responsible for making itself darwin-only via `enable = pkgs.stdenv.isDarwin`.
+  # Each module is responsible for making itself darwin-only via `enable = pkgs.stdenv.hostPlatform.isDarwin`.
   imports = [
     ./aerospace.nix
     ./cargo-target-cleanup.nix
@@ -14,7 +14,7 @@ in {
     ./sketchybar
   ];
 
-  config = lib.mkIf pkgs.stdenv.isDarwin {
+  config = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     targets.darwin.defaults.NSGlobalDomain = {
       AppleLanguages = ["en-JP" "ja-JP"];
       AppleLocale = "en_JP";

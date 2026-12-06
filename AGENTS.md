@@ -34,7 +34,7 @@ Enable settings only on specific platforms:
 
 ```nix
 {pkgs, lib, ...}: {
-  config = lib.mkIf pkgs.stdenv.isDarwin {
+  config = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     # macOS-only settings
   };
 }
