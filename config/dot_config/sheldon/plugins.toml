@@ -50,6 +50,7 @@ github = "junegunn/fzf-git.sh"
 local = "~/.zsh"
 use = [
     "alias.zsh",
+    "android.zsh",
     "autosuggest.zsh",
     "broot.zsh",
     "cargo.zsh",
@@ -68,6 +69,7 @@ use = [
     "local.zsh",
     "op-secrets.zsh",
     "osc133.zsh",
+    "rex.zsh",
     "saneopt.zsh",
     "setting.zsh",
     "starship.zsh",
