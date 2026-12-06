@@ -29,12 +29,23 @@ rex.bind("ctrl+y>ctrl+y", "pane.send_key", { key = "ctrl+y" })
 -- Open the activity picker directly.
 rex.bind("shift+cmd+k", "pane.view_activity")
 
+-- Enter vi-style copy mode (also on shift+cmd+c by default).
+rex.bind("ctrl+shift+x", "pane.copy_mode.enter")
+
 -- Toggle the toolbar layout (also on shift+cmd+s by default).
 rex.bind("cmd+\\", "client.tab_style.toggle")
 
 -- Pick a URL on screen and open it (defines open_visible_url).
 require("quickselect")
 rex.bind("ctrl+shift+p", "open_visible_url")
+
+-- Open lazygit or yazi in the focused pane's directory (defines the actions).
+-- cmd+y replaces the default Quick Look shortcut.
+require("open_tool")
+rex.bind("cmd+l", "lazygit_tab")
+rex.bind("cmd+y", "yazi_tab")
+rex.bind("shift+cmd+l", "lazygit_split")
+rex.bind("shift+cmd+y", "yazi_split")
 
 -- Resume `codex resume <uuid>` after a server restart even before the Codex
 -- hook (~/.codex/rex-codex-resume.sh) reports, which happens on the first turn.
