@@ -35,6 +35,7 @@ in {
     "herdr/plugins/config/choplin.quickselect/config.toml" = {
       source = link "${configDir}/dot_config/herdr/quickselect.toml";
     };
+    "rex".source = link "${configDir}/dot_config/rex";
     "gh".source = link "${configDir}/dot_config/gh";
     "delta".source = link "${configDir}/dot_config/delta";
     "3d-print".source = link "${configDir}/dot_config/3d-print";
