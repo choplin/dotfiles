@@ -78,8 +78,16 @@
     "tree_view": true,
     "dock": "right",
   },
-  "icon_theme": "Catppuccin Mocha",
-  "theme": "Tokyo Night",
+  "icon_theme": {
+    "mode": "light",
+    "light": "Catppuccin Mocha",
+    "dark": "Catppuccin Mocha"
+  },
+  "theme": {
+    "mode": "dark",
+    "light": "One Light",
+    "dark": "One Dark"
+  },
   "buffer_font_family": "UDEV Gothic 35NF",
   "ui_font_size": 18,
   "buffer_font_size": 18,
@@ -137,5 +145,9 @@
       "args": ["-y", "mcp-remote", "https://mcp.linear.app/mcp"],
       "env": {},
     },
+  },
+  "markdown_preview": {
+    "max_width": 1600,
+    "limit_content_width": true,
   },
 }
