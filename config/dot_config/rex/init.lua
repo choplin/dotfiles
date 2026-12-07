@@ -38,7 +38,7 @@ rex.bind("ctrl+shift+x", "pane.copy_mode.enter")
 -- Toggle the toolbar layout (also on shift+cmd+s by default).
 rex.bind("cmd+\\", "client.tab_style.toggle")
 
--- Pick a URL on screen and open it (defines open_visible_url).
+-- Pick a URL or HTML file path on screen (defines open_visible_url).
 require("quickselect")
 rex.bind("ctrl+shift+p", "open_visible_url")
 
