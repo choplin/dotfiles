@@ -1,0 +1,4 @@
+{
+  "runtime.plugin": "~/.local/share/rex-types/plugin.lua",
+  "workspace.library": ["~/.local/share/rex-types/types"]
+}
