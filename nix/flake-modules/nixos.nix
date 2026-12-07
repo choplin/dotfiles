@@ -12,7 +12,7 @@
         inherit (machine) username hostname homeDirectory;
       };
       modules = [
-        ../nixos
+        (machine.nixosModule or ../nixos)
         inputs.nixos-wsl.nixosModules.default
       ];
     };

@@ -17,4 +17,11 @@
     hostname = "H6-Flow";
     homeDirectory = "/home/aki";
   };
+  "minisforum" = {
+    system = "x86_64-linux";
+    username = "nixos";
+    hostname = "minisforum";
+    homeDirectory = "/home/nixos";
+    nixosModule = ./nix/nixos/minisforum.nix;
+  };
 }
