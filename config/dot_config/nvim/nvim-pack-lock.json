@@ -209,6 +209,10 @@
       "rev": "0fd43fb4b1f073931c4b481f5f3b7cea3749e190",
       "src": "https://github.com/MeanderingProgrammer/render-markdown.nvim"
     },
+    "rex-types": {
+      "rev": "876e9d3531aa5a245c9eaa9b1c34ae0d818c13b9",
+      "src": "https://github.com/jocades/rex-types"
+    },
     "rustaceanvim": {
       "rev": "69c5a32d332d3b359c51a3a5eb5dc2d2b5a90e30",
       "src": "https://github.com/mrcjkb/rustaceanvim"

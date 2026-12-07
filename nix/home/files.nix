@@ -1,6 +1,5 @@
 {
   config,
-  pkgs,
   rootDir,
   ...
 }: let
@@ -47,15 +46,6 @@ in {
     # OpenCode global instructions use the agent-neutral shared rules.
     "opencode/AGENTS.md".source = link "${configDir}/dot_agents/AGENTS.md";
     "wtm".source = link "${configDir}/dot_config/wtm";
-  };
-
-  # Lua language server definitions for the Rex API, referenced by
-  # config/dot_config/rex/.luarc.json.
-  xdg.dataFile."rex-types".source = pkgs.fetchFromGitHub {
-    owner = "jocades";
-    repo = "rex-types";
-    rev = "876e9d3531aa5a245c9eaa9b1c34ae0d818c13b9";
-    hash = "sha256-iEq4YTMfyYAmlNBVgmu6vBp6xVTZ7vytPwOb7YbRRFM=";
   };
 
   # ~/* -> config/dot_*

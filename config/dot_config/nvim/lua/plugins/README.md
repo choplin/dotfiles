@@ -46,6 +46,7 @@ All plugins used in this Neovim configuration, organized by category.
 - **inc-rename.nvim** — LSP rename with preview
 - **neoconf.nvim** — Per-project LSP config
 - **lazydev.nvim** — Lua development environment
+- **rex-types** — Rex Lua API type definitions for lua_ls (loaded through lazydev)
 - **neogen** — Documentation generator
 
 ## 🌳 Treesitter

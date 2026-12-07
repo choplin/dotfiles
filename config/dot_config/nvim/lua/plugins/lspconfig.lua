@@ -43,6 +43,11 @@ return {
     vim.lsp.config("lua_ls", {
       settings = {
         Lua = {
+          runtime = {
+            -- Narrows rex.bind / rex.block.call arguments; other code is left as is.
+            -- Installed as a dependency in lazydev.lua.
+            plugin = vim.fn.stdpath("data") .. "/site/pack/core/opt/rex-types/plugin.lua",
+          },
           workspace = { checkThirdParty = false },
           codeLens = { enable = true },
           completion = { callSnippet = "Replace" },
