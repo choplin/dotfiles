@@ -1,5 +1,7 @@
-{
+{username, ...}: {
   imports = [./wsl-base.nix];
+
+  users.users.${username}.linger = true;
 
   services.openssh = {
     enable = true;

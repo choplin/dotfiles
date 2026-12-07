@@ -39,6 +39,8 @@
       flake = false;
     };
 
+    rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+
     nixos-wsl = {
       url = "github:nix-community/NixOS-WSL";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -20,14 +20,14 @@
     inputs.home-manager.lib.homeManagerConfiguration {
       inherit pkgs;
       extraSpecialArgs = {
-        inherit rootDir selfTools weeklyPkgs;
+        inherit inputs rootDir selfTools weeklyPkgs;
         inherit (machine) username homeDirectory;
         # Prebuilt AI-agent CLIs (claude-code, codex, cursor-agent) from
         # numtide/llm-agents.nix, served via cache.numtide.com.
         llm-agents = inputs.llm-agents.packages.${system};
         skillValidator = inputs.skill-validator.packages.${system}.default;
       };
-      modules = [../home];
+      modules = [../home] ++ (machine.homeModules or []);
     };
 
   # Rekeyed machines with "username@hostname" for homeConfigurations
