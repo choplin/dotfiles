@@ -49,9 +49,6 @@ disabled = false
 variable = "YAZI_LEVEL"
 format = "🦆Yazi\\($env_value\\) "
 
-[direnv]
-disabled = false
-
 # Show the hostname in shells started from a remote Rex client (see rex.zsh) and over SSH.
 [hostname]
 ssh_only = false
