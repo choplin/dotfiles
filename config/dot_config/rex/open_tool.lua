@@ -38,15 +38,21 @@ rex.action({
   run = function(ctx, args)
     local view = must(rex.session.view({ session_id = ctx.session_id }))
     if view.active_window_id == args.window_id then return end
-    local exists = false
-    for _, window in ipairs(view.windows) do
-      if window.window_id == args.window_id then exists = true end
+    local index
+    for i, window in ipairs(view.windows) do
+      if window.window_id == args.window_id then index = i end
     end
-    if not exists then return end -- The program has already exited.
+    if index == nil then return end -- The program has already exited.
 
     local attempt = (args.attempt or 1) + 1
     if attempt > MAX_ATTEMPTS then error("the app did not show the new tab", 0) end
-    rex.client.queue("session.select", { session_id = ctx.session_id, window_id = args.window_id })
+    if ctx.server then
+      -- The app looks up session.select's IDs on the local server, even when the
+      -- focused session is on a remote host. Select by position there instead.
+      rex.client.queue("client.tab.goto", { index = index })
+    else
+      rex.client.queue("session.select", { session_id = ctx.session_id, window_id = args.window_id })
+    end
     rex.client.queue("show_new_tab", { window_id = args.window_id, attempt = attempt })
   end,
 })
