@@ -6,4 +6,6 @@
 # The shared daemon runs hooks outside the pane, so rex-codex-resume.sh cannot
 # tell which pane a session belongs to.
 # https://github.com/openai/codex/issues/48500
+# Set this to true once the Codex TUI reports its session to the terminal:
+# https://github.com/openai/codex/issues/64667
 daemon_auto_start = false
