@@ -26,6 +26,15 @@ local function layout(ctx, command)
   })
 end
 
+-- The app has a different client ID on each server. On the session's server, it
+-- is the owner of the blocks in the tab that the app just opened.
+local function remote_client_id(session_id, window_id)
+  for _, block in ipairs(must(rex.session.list_blocks({ session_id = session_id })).blocks) do
+    if block.window_id == window_id and block.owner then return block.owner end
+  end
+  error("cannot find the app that opened the new tab", 0)
+end
+
 -- The app ignores a request to show a tab that it has not loaded yet, which is
 -- the case right after the server creates one. So ask again until the tab is the
 -- session's active one. The app handles its own updates between queued actions.
@@ -38,20 +47,25 @@ rex.action({
   run = function(ctx, args)
     local view = must(rex.session.view({ session_id = ctx.session_id }))
     if view.active_window_id == args.window_id then return end
-    local index
-    for i, window in ipairs(view.windows) do
-      if window.window_id == args.window_id then index = i end
+    local exists = false
+    for _, window in ipairs(view.windows) do
+      if window.window_id == args.window_id then exists = true end
     end
-    if index == nil then return end -- The program has already exited.
+    if not exists then return end -- The program has already exited.
 
     local attempt = (args.attempt or 1) + 1
     if attempt > MAX_ATTEMPTS then error("the app did not show the new tab", 0) end
+    local target = { session_id = ctx.session_id, window_id = args.window_id }
     if ctx.server then
-      -- The app looks up session.select's IDs on the local server, even when the
-      -- focused session is on a remote host. Select by position there instead.
-      rex.client.queue("client.tab.goto", { index = index })
+      -- The app looks up the IDs of a queued session.select on the local server,
+      -- so send the request through the server that has the session.
+      must(rex.call("client.perform", {
+        client_id = remote_client_id(ctx.session_id, args.window_id),
+        action = "session.select",
+        args = target,
+      }))
     else
-      rex.client.queue("session.select", { session_id = ctx.session_id, window_id = args.window_id })
+      rex.client.queue("session.select", target)
     end
     rex.client.queue("show_new_tab", { window_id = args.window_id, attempt = attempt })
   end,
