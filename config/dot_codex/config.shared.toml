@@ -1,0 +1,9 @@
+# Codex settings shared by all machines. `home-manager switch` merges them into
+# ~/.codex/config.toml, which Codex and its desktop app also write to.
+# Removing a key here does not remove it there.
+
+[features]
+# The shared daemon runs hooks outside the pane, so rex-codex-resume.sh cannot
+# tell which pane a session belongs to.
+# https://github.com/openai/codex/issues/48500
+daemon_auto_start = false
