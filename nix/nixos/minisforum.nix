@@ -1,5 +1,5 @@
 {username, ...}: {
-  imports = [./wsl-base.nix];
+  imports = [./wsl-base.nix ./nanobot.nix];
 
   users.users.${username}.linger = true;
 
