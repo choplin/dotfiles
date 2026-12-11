@@ -29,6 +29,7 @@ in {
     Unit.Description = "Start Herdr Core";
     Service = {
       Type = "oneshot";
+      Environment = ["HERDR_SERVER_TERMINAL=1"];
       ExecStart = "${herdrCore}/bin/hc server start";
       RemainAfterExit = true;
     };

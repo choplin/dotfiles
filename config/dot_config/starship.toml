@@ -49,9 +49,9 @@ disabled = false
 variable = "YAZI_LEVEL"
 format = "🦆Yazi\\($env_value\\) "
 
-# Show the hostname in shells started from a remote Rex client (see rex.zsh) and over SSH.
+# Show the hostname over SSH, from remote Rex clients, and in Herdr Core server terminals.
 [hostname]
 ssh_only = false
-detect_env_vars = ["REX_REMOTE_CLIENT", "SSH_CONNECTION"]
+detect_env_vars = ["REX_REMOTE_CLIENT", "SSH_CONNECTION", "HERDR_SERVER_TERMINAL"]
 format = "[\\[$hostname\\]]($style) "
 style = "bold 208"
