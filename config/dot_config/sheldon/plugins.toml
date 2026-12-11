@@ -60,7 +60,6 @@ use = [
     "fzf.zsh",
     "git.zsh",
     "go.zsh",
-    "google-cloud-sdk.zsh",
     "history.zsh",
     "hook.zsh",
     "jira.zsh",
