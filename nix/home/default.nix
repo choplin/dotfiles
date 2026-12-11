@@ -45,6 +45,8 @@
     packages = (with pkgs; [
       #ast-grep
       agent-browser
+      awscli2
+      azure-cli
       bandwhich
       bat
       bottom
