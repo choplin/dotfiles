@@ -52,6 +52,7 @@
       bottom
       broot
       bun
+      cf
       delta
       devenv
       difftastic
@@ -110,7 +111,6 @@
       weeklyPkgs.voicevox-engine
       watchexec
       wget
-      wrangler
       yazi
       yq
       yt-dlp

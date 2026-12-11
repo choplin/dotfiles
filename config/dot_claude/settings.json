@@ -39,7 +39,7 @@
     ],
     "deny": [],
     "ask": [
-      "Bash(wrangler pages deploy:*)"
+      "Bash(cf pages deploy:*)"
     ],
     "defaultMode": "auto"
   },
