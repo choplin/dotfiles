@@ -23,6 +23,9 @@
     hostname = "minisforum";
     homeDirectory = "/home/nixos";
     nixosModule = ./nix/nixos/minisforum.nix;
-    homeModules = [./nix/home/linux/rex-server.nix];
+    homeModules = [
+      ./nix/home/linux/rex-server.nix
+      ./nix/home/linux/herdr-core.nix
+    ];
   };
 }
