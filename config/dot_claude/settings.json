@@ -109,7 +109,6 @@
     },
     "excludedCommands": [
       "codex",
-      "codex-xhigh",
       "gh *",
       "wtm",
       "zk"
