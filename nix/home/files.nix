@@ -1,5 +1,7 @@
 {
   config,
+  llm-agents,
+  pkgs,
   rootDir,
   ...
 }: let
@@ -35,7 +37,12 @@ in {
     "herdr/plugins/config/choplin.quickselect/config.toml" = {
       source = link "${configDir}/dot_config/herdr/quickselect.toml";
     };
-    "rex".source = link "${configDir}/dot_config/rex";
+    "rex/init.lua".source = pkgs.replaceVars ../../config/dot_config/rex/init.lua {
+      nix_codex_path = "${llm-agents.codex}/libexec/codex/bin/codex";
+    };
+    "rex/open_tool.lua".source = link "${configDir}/dot_config/rex/open_tool.lua";
+    "rex/quickselect.lua".source = link "${configDir}/dot_config/rex/quickselect.lua";
+    "rex/quickselect_picker.lua".source = link "${configDir}/dot_config/rex/quickselect_picker.lua";
     "gh".source = link "${configDir}/dot_config/gh";
     "delta".source = link "${configDir}/dot_config/delta";
     "3d-print".source = link "${configDir}/dot_config/3d-print";

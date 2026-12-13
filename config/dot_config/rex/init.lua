@@ -50,6 +50,13 @@ rex.bind("cmd+y", "yazi_tab")
 rex.bind("shift+cmd+l", "lazygit_split")
 rex.bind("shift+cmd+y", "yazi_split")
 
--- Resume `codex resume <uuid>` after a server restart even before the Codex
--- hook (~/.codex/rex-codex-resume.sh) reports, which happens on the first turn.
+-- Detect a resumed Codex session while its TUI prepares the OSC 7577 report.
 rex.set("resume.trust.codex.detect", true)
+
+-- Work around Rex 1.0.1 returning no_rule when Codex reports its absolute
+-- executable path via OSC 7577 and only the built-in Codex rule is present.
+-- Home Manager substitutes the exact native executable path.
+local nix_codex_path = "@nix_codex_path@"
+rex.set("resume.trust.codex-nix", {
+  command = { nix_codex_path, "resume", rex.match.uuid },
+})
