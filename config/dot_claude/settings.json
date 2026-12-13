@@ -101,6 +101,14 @@
   "sandbox": {
     "enabled": true,
     "allowUnsandboxedCommands": true,
+    "filesystem": {
+      "allowRead": [
+        "~/.ssh",
+        "~/.aws",
+        "~/.config/gcloud",
+        "~/.azure"
+      ]
+    },
     "network": {
       "allowUnixSockets": [
         "/nix/var/nix/daemon-socket/socket"
