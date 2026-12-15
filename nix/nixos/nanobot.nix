@@ -3,9 +3,32 @@
   workspace = "${state}/workspace";
   secrets = "/etc/nanobot";
   python = pkgs.python312;
-  nanobot = pkgs.writeShellScriptBin "nanobot" ''
-    exec ${pkgs.uv}/bin/uv tool run --no-python-downloads \
-      --python ${python}/bin/python3 --from nanobot-ai==0.5.0 --with "discord.py>=2.5.2,<3.0.0" nanobot "$@"
+  version = "0.5.0";
+  # Pin the PyPI resolution window and verify the complete installed tree.
+  pythonPackages = pkgs.runCommand "nanobot-python-packages-${version}" {
+    nativeBuildInputs = [pkgs.uv];
+    outputHashMode = "recursive";
+    outputHash = "sha256-jcHl9vFuUamy+zGXVWqixwjzSg1UvEDGoeDC6pWDDUE=";
+    SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
+  } ''
+    uv --no-config --no-cache pip install \
+      --python ${python}/bin/python3 --no-python-downloads \
+      --index-url https://pypi.org/simple --only-binary :all: \
+      --exclude-newer 2026-12-14T03:15:00Z --target "$out" \
+      nanobot-ai==${version} 'discord.py>=2.5.2,<3.0.0'
+    rm -rf "$out/bin"
+  '';
+  nanobot = pkgs.runCommand "nanobot-${version}" {
+    nativeBuildInputs = [pkgs.makeWrapper pkgs.patchelf];
+  } ''
+    sitePackages="$out/${python.sitePackages}"
+    mkdir -p "$out/bin" "$sitePackages"
+    cp -r --no-preserve=mode ${pythonPackages}/. "$sitePackages/"
+    tui="$sitePackages/nanobot/tui/bin/nanobot-tui-linux-x64"
+    chmod +x "$tui"
+    patchelf --set-interpreter ${pkgs.stdenv.cc.bintools.dynamicLinker} "$tui"
+    makeWrapper ${python}/bin/python3 "$out/bin/nanobot" \
+      --set PYTHONPATH "$sitePackages" --set PYTHONNOUSERSITE 1 --add-flags '-m nanobot'
   '';
   config = pkgs.writeText "nanobot.json" (builtins.toJSON {
     agents.defaults = {
@@ -48,11 +71,18 @@
     StateDirectory = "nanobot";
     StateDirectoryMode = "0700";
     WorkingDirectory = state;
-    Environment = ["HOME=${state}" "UV_CACHE_DIR=${state}/uv-cache"];
+    Environment = ["HOME=${state}"];
     EnvironmentFile = credentials;
     UMask = "0077";
   };
   paths = [pkgs.bubblewrap pkgs.cacert pkgs.sqlite python];
+  tuiClient = pkgs.writeShellScriptBin "nanobot-tui" ''
+    export NANOBOT_TUI_API_URL=http://127.0.0.1:8765
+    export NANOBOT_TUI_BOOTSTRAP_URL="$NANOBOT_TUI_API_URL/webui/bootstrap"
+    export NANOBOT_TUI_HEALTH_URL=http://127.0.0.1:18790/health
+    export NANOBOT_TUI_WORKSPACE=${workspace}
+    exec ${nanobot}/${python.sitePackages}/nanobot/tui/bin/nanobot-tui-linux-x64 "$@"
+  '';
   nudge = pkgs.writeShellScript "nanobot-nudge" ''
     set -euo pipefail
     report=$(${python}/bin/python3 "${workspace}/skills/nudge/scripts/nudge_check.py")
@@ -64,6 +94,8 @@
       ${nanobot}/bin/nanobot --home ${state} trigger --config ${config} "$trigger_id"
   '';
 in {
+  environment.systemPackages = [nanobot tuiClient];
+
   users.groups.nanobot = {};
   users.users.nanobot = {
     isSystemUser = true;
