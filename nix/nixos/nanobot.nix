@@ -1,6 +1,7 @@
 {pkgs, ...}: let
   state = "/var/lib/nanobot";
   workspace = "${state}/workspace";
+  owner = "401273085853958145";
   secrets = "/etc/nanobot";
   python = pkgs.python312;
   version = "0.5.0";
@@ -19,11 +20,13 @@
     rm -rf "$out/bin"
   '';
   nanobot = pkgs.runCommand "nanobot-${version}" {
-    nativeBuildInputs = [pkgs.makeWrapper pkgs.patchelf];
+    nativeBuildInputs = [pkgs.makeWrapper pkgs.patchelf pkgs.patch];
   } ''
     sitePackages="$out/${python.sitePackages}"
     mkdir -p "$out/bin" "$sitePackages"
     cp -r --no-preserve=mode ${pythonPackages}/. "$sitePackages/"
+    patch --fuzz=0 -d "$sitePackages/nanobot" -p1 < ${./nanobot/personal.patch}
+    cp ${./nanobot/personal.py} "$sitePackages/nanobot/personal.py"
     tui="$sitePackages/nanobot/tui/bin/nanobot-tui-linux-x64"
     chmod +x "$tui"
     patchelf --set-interpreter ${pkgs.stdenv.cc.bintools.dynamicLinker} "$tui"
@@ -33,25 +36,29 @@
   config = pkgs.writeText "nanobot.json" (builtins.toJSON {
     agents.defaults = {
       inherit workspace;
-      modelPreset = "daily";
+      modelPreset = "gemini-3.6-flash-api";
       dream.enabled = false;
     };
     modelPresets = {
-      daily = {
+      "gemini-3.6-flash-api" = {
         provider = "gemini";
         model = "gemini-3.6-flash";
         maxTokens = 16384;
       };
-      deep = {
-        provider = "gemini";
-        model = "gemini-3.6-flash";
+      "gpt-6.2-sol-chatgpt-pro" = {
+        provider = "openai_codex";
+        model = "openai-codex/gpt-6.2-sol";
+      };
+      "gpt-6.3-astra-chatgpt-pro" = {
+        provider = "openai_codex";
+        model = "openai-codex/gpt-6.3-astra";
       };
     };
     providers.gemini.apiKey = "${"$"}{GEMINI_API_KEY}";
     channels.discord = {
       enabled = true;
       token = "${"$"}{DISCORD_BOT_TOKEN}";
-      allowFrom = ["401273085853958145"];
+      allowFrom = [owner];
       groupPolicy = "open";
       sendToolHints = true;
     };
@@ -71,7 +78,11 @@
     StateDirectory = "nanobot";
     StateDirectoryMode = "0700";
     WorkingDirectory = state;
-    Environment = ["HOME=${state}"];
+    Environment = [
+      "HOME=${state}"
+      "NANOBOT_OWNER=${owner}"
+      "NANOBOT_CLAUDE=${pkgs.claude-code}/bin/claude"
+    ];
     EnvironmentFile = credentials;
     UMask = "0077";
   };
@@ -106,6 +117,7 @@ in {
   systemd.tmpfiles.rules = [
     "d ${state} 0700 nanobot nanobot -"
     "d ${workspace} 0700 nanobot nanobot -"
+    "d ${state}/coding 0700 nanobot nanobot -"
     "L+ ${workspace}/SOUL.md - - - - ${./nanobot/SOUL.md}"
     "L+ ${workspace}/USER.md - - - - ${./nanobot/USER.md}"
   ];

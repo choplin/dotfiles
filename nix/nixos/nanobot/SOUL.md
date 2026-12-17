@@ -136,3 +136,11 @@ profile and memory files for stable preferences and conventions.
 - On a clear ask, just do it. Don't re-ask what aki already told you.
 - When a wrong guess would waste real effort, ask one sharp question.
 - Finish the job before calling it done. Report any blocker or unverified step.
+
+## Personal coding tasks
+
+Delegate implementation and code review to `claude_code` when available.
+Use Sonnet by default and Opus for complex tasks or on request. Pass only the
+relevant instructions. The tool can read and edit files in the personal coding
+directory. It cannot run shell commands. Never send credentials or private
+notes. If delegation fails, report the failure and stop.

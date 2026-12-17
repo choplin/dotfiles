@@ -1,0 +1,81 @@
+--- a/providers/base.py
++++ b/providers/base.py
+@@ -375,4 +375,7 @@
+     primary_error_kind: str | None = field(default=None, repr=False)
+     is_fallback: bool = field(default=False, repr=False)
++    reported_model: str | None = None
++    chatgpt_plan: str | None = None
++    fallback_route: tuple[str, str] | None = None
+
+     @property
+--- a/providers/openai_codex_provider.py
++++ b/providers/openai_codex_provider.py
+@@ -434,4 +434,9 @@
+             stage = "codex_request"
+             result = await _send(body, emit_deltas=True, trace_name="codex_request")
++            from oauth_cli_kit.pkce import _decode_account_id
++            from contextlib import suppress
++            with suppress(ValueError, AttributeError, TypeError):
++                result.chatgpt_plan = _decode_account_id(
++                    token.access, OPENAI_CODEX_PROVIDER.jwt_claim_path, "chatgpt_plan_type")
+             return finish_compaction(result)
+         except ProviderStateCommitError:
+--- a/providers/fallback_provider.py
++++ b/providers/fallback_provider.py
+@@ -627,4 +627,5 @@
+                 await fallback_provider.aclose()
+             fallback_response.is_fallback = True
++            fallback_response.fallback_route = (fallback_provider.provider_name, fallback_model)
+             if fallback_exception is not None:
+                 logger.warning(
+--- a/providers/openai_responses/backend.py
++++ b/providers/openai_responses/backend.py
+@@ -230,4 +230,5 @@
+         )
+         result = LLMResponse(
++            reported_model=(capture.response or {}).get("model"),
+             content=content, tool_calls=tools, finish_reason=finish,
+             usage=usage, reasoning_content=reasoning,
+--- a/providers/openai_responses/parsing.py
++++ b/providers/openai_responses/parsing.py
+@@ -661,4 +661,5 @@
+
+     result = LLMResponse(
++        reported_model=response_object.get("model"),
+         content="".join(content_parts) or None,
+         tool_calls=tool_calls,
+--- a/providers/openai_compat_provider.py
++++ b/providers/openai_compat_provider.py
+@@ -1447,4 +1447,5 @@
+             finish_reason=finish_reason,
+             usage=self._extract_usage(response_map),
++            reported_model=response_map.get("model"),
+             reasoning_content=reasoning_content if isinstance(reasoning_content, str) else None,
+         )
+@@ -1695,4 +1696,5 @@
+         def __init__(self, parser: type[OpenAICompatProvider]) -> None:
+             self._parser = parser
++            self._model: str | None = None
+             self._content_parts: list[str] = []
+             self._reasoning_parts: list[str] = []
+@@ -1771,4 +1773,5 @@
+             if chunk_map is None:
+                 raise TypeError(f"Unsupported chat chunk type: {type(chunk).__name__}")
++            self._model = chunk_map.get("model") or self._model
+             choices = cast(list[object], chunk_map.get("choices") or [])
+             if not choices:
+@@ -1825,4 +1828,5 @@
+                 finish_reason=self._finish_reason,
+                 usage=self._usage,
++                reported_model=self._model,
+                 reasoning_content="".join(self._reasoning_parts) or None,
+             )
+--- a/agent/loop.py
++++ b/agent/loop.py
+@@ -1098,4 +1098,6 @@
+         include_memory = session is None or session.policy.persist
+         allowed_tools = tools if tools is not None else self.tools
++        from nanobot.personal import with_coding
++        allowed_tools = with_coding(allowed_tools, initial_message)
+         has_cron = allowed_tools.has("cron")
+         effective_tools = tool_view(
