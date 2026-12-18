@@ -42,9 +42,14 @@
   sandboxTools = [
     pkgs.bash
     pkgs.coreutils
+    pkgs.curl
+    pkgs.fd
     pkgs.gh
     pkgs.git
+    pkgs.jq
+    pkgs.ripgrep
     pkgs.sqlite
+    pkgs.yq-go
     python
   ];
   gitConfig = pkgs.writeText "nanobot-gitconfig" ''
