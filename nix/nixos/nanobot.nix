@@ -6,34 +6,61 @@
   python = pkgs.python312;
   version = "0.5.0";
   # Pin the PyPI resolution window and verify the complete installed tree.
-  pythonPackages = pkgs.runCommand "nanobot-python-packages-${version}" {
-    nativeBuildInputs = [pkgs.uv];
-    outputHashMode = "recursive";
-    outputHash = "sha256-jcHl9vFuUamy+zGXVWqixwjzSg1UvEDGoeDC6pWDDUE=";
-    SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
-  } ''
-    uv --no-config --no-cache pip install \
-      --python ${python}/bin/python3 --no-python-downloads \
-      --index-url https://pypi.org/simple --only-binary :all: \
-      --exclude-newer 2026-12-14T03:15:00Z --target "$out" \
-      nanobot-ai==${version} 'discord.py>=2.5.2,<3.0.0'
-    rm -rf "$out/bin"
+  pythonPackages =
+    pkgs.runCommand "nanobot-python-packages-${version}" {
+      nativeBuildInputs = [pkgs.uv];
+      outputHashMode = "recursive";
+      outputHash = "sha256-jcHl9vFuUamy+zGXVWqixwjzSg1UvEDGoeDC6pWDDUE=";
+      SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
+    } ''
+      uv --no-config --no-cache pip install \
+        --python ${python}/bin/python3 --no-python-downloads \
+        --index-url https://pypi.org/simple --only-binary :all: \
+        --exclude-newer 2026-12-14T03:15:00Z --target "$out" \
+        nanobot-ai==${version} 'discord.py>=2.5.2,<3.0.0'
+      rm -rf "$out/bin"
+    '';
+  nanobot =
+    pkgs.runCommand "nanobot-${version}" {
+      nativeBuildInputs = [pkgs.makeWrapper pkgs.patchelf pkgs.patch];
+    } ''
+      sitePackages="$out/${python.sitePackages}"
+      mkdir -p "$out/bin" "$sitePackages"
+      cp -r --no-preserve=mode ${pythonPackages}/. "$sitePackages/"
+      patch --fuzz=0 -d "$sitePackages/nanobot" -p1 < ${./nanobot/personal.patch}
+      # Python's default launcher search only covers /bin and /usr/bin.
+      substituteInPlace "$sitePackages/nanobot/security/sandbox_launcher.py" \
+        --replace-fail 'path=os.defpath' 'path="${pkgs.bubblewrap}/bin"'
+      cp ${./nanobot/personal.py} "$sitePackages/nanobot/personal.py"
+      tui="$sitePackages/nanobot/tui/bin/nanobot-tui-linux-x64"
+      chmod +x "$tui"
+      patchelf --set-interpreter ${pkgs.stdenv.cc.bintools.dynamicLinker} "$tui"
+      makeWrapper ${python}/bin/python3 "$out/bin/nanobot" \
+        --set PYTHONPATH "$sitePackages" --set PYTHONNOUSERSITE 1 --add-flags '-m nanobot'
+    '';
+  # Add commands here for both the gateway PATH and the sandbox mounts.
+  sandboxTools = [
+    pkgs.bash
+    pkgs.coreutils
+    pkgs.gh
+    pkgs.git
+    pkgs.sqlite
+    python
+  ];
+  gitConfig = pkgs.writeText "nanobot-gitconfig" ''
+    [credential "https://github.com"]
+      helper = !${pkgs.gh}/bin/gh auth git-credential
+    [http]
+      sslCAInfo = ${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt
   '';
-  nanobot = pkgs.runCommand "nanobot-${version}" {
-    nativeBuildInputs = [pkgs.makeWrapper pkgs.patchelf pkgs.patch];
-  } ''
-    sitePackages="$out/${python.sitePackages}"
-    mkdir -p "$out/bin" "$sitePackages"
-    cp -r --no-preserve=mode ${pythonPackages}/. "$sitePackages/"
-    patch --fuzz=0 -d "$sitePackages/nanobot" -p1 < ${./nanobot/personal.patch}
-    cp ${./nanobot/personal.py} "$sitePackages/nanobot/personal.py"
-    tui="$sitePackages/nanobot/tui/bin/nanobot-tui-linux-x64"
-    chmod +x "$tui"
-    patchelf --set-interpreter ${pkgs.stdenv.cc.bintools.dynamicLinker} "$tui"
-    makeWrapper ${python}/bin/python3 "$out/bin/nanobot" \
-      --set PYTHONPATH "$sitePackages" --set PYTHONNOUSERSITE 1 --add-flags '-m nanobot'
+  sandboxClosure = pkgs.closureInfo {rootPaths = sandboxTools ++ [pkgs.cacert gitConfig];};
+  # Expose only the runtime closure to bwrap, keeping other store paths private.
+  config = pkgs.runCommand "nanobot.json" {} ''
+    ${pkgs.jq}/bin/jq --rawfile paths ${sandboxClosure}/store-paths \
+      '.tools.exec.sandboxRoBinds = ($paths | split("\n") | map(select(length > 0)))' \
+      ${baseConfig} > "$out"
   '';
-  config = pkgs.writeText "nanobot.json" (builtins.toJSON {
+  baseConfig = pkgs.writeText "nanobot-base.json" (builtins.toJSON {
     agents.defaults = {
       inherit workspace;
       modelPreset = "gemini-3.6-flash-api";
@@ -65,7 +92,10 @@
     gateway.heartbeat.enabled = false;
     tools = {
       restrictToWorkspace = true;
-      exec.sandbox = "bwrap";
+      exec = {
+        sandbox = "bwrap";
+        allowedEnvKeys = ["GH_TOKEN" "GIT_CONFIG_GLOBAL" "PATH" "SSL_CERT_FILE"];
+      };
     };
   });
   credentials = [
@@ -86,7 +116,6 @@
     EnvironmentFile = credentials;
     UMask = "0077";
   };
-  paths = [pkgs.bubblewrap pkgs.cacert pkgs.sqlite python];
   tuiClient = pkgs.writeShellScriptBin "nanobot-tui" ''
     export NANOBOT_TUI_API_URL=http://127.0.0.1:8765
     export NANOBOT_TUI_BOOTSTRAP_URL="$NANOBOT_TUI_API_URL/webui/bootstrap"
@@ -128,15 +157,24 @@ in {
     wants = ["network-online.target"];
     after = ["network-online.target"];
     unitConfig.ConditionPathExists = credentials;
-    path = paths;
-    serviceConfig = serviceConfig // {
-      RuntimeDirectory = "nanobot";
-      RuntimeDirectoryMode = "0700";
-      ExecStartPre = "${pkgs.coreutils}/bin/install -m 0600 ${config} /run/nanobot/config.json";
-      ExecStart = "${nanobot}/bin/nanobot --home ${state} gateway --config /run/nanobot/config.json";
-      Restart = "on-failure";
-      RestartSec = "10s";
-    };
+    path = [pkgs.bubblewrap] ++ sandboxTools;
+    serviceConfig =
+      serviceConfig
+      // {
+        EnvironmentFile = credentials ++ ["-${secrets}/github.env"];
+        Environment =
+          serviceConfig.Environment
+          ++ [
+            "GIT_CONFIG_GLOBAL=${gitConfig}"
+            "SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
+          ];
+        RuntimeDirectory = "nanobot";
+        RuntimeDirectoryMode = "0700";
+        ExecStartPre = "${pkgs.coreutils}/bin/install -m 0600 ${config} /run/nanobot/config.json";
+        ExecStart = "${nanobot}/bin/nanobot --home ${state} gateway --config /run/nanobot/config.json";
+        Restart = "on-failure";
+        RestartSec = "10s";
+      };
   };
 
   systemd.services.nanobot-nudge = {
@@ -144,11 +182,13 @@ in {
     after = ["network-online.target" "nanobot.service"];
     wants = ["network-online.target"];
     unitConfig.ConditionPathExists = credentials ++ ["${secrets}/nudge-trigger"];
-    path = paths;
-    serviceConfig = serviceConfig // {
-      Type = "oneshot";
-      ExecStart = nudge;
-    };
+    path = [pkgs.bubblewrap pkgs.cacert pkgs.sqlite python];
+    serviceConfig =
+      serviceConfig
+      // {
+        Type = "oneshot";
+        ExecStart = nudge;
+      };
   };
   systemd.timers.nanobot-nudge = {
     description = "Check nudge daily at 09:30 Japan time";
