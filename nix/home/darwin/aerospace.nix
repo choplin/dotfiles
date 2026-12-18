@@ -25,20 +25,34 @@
   };
 
 
+  # Workspaces are bound to the left-hand QWERTY keys (alt-<key> focuses,
+  # alt-shift-<key> moves the focused window). To relabel them after the
+  # window layout changes:
+  #   1. Inspect the current layout:
+  #        aerospace list-windows --all --format '%{workspace} | %{app-name} | %{app-bundle-id}' | sort
+  #   2. Update the names below and the matching rules in `on-window-detected`
+  #      (prefer app-id rules; take the ID from the third column above).
+  #   3. Apply with `home-manager switch --flake .` (launchd restarts AeroSpace
+  #      with the new config; otherwise run `aerospace reload-config`).
+  #   4. Windows in renamed workspaces stay in the old, now non-persistent
+  #      workspace. Move them with
+  #        aerospace move-node-to-workspace --window-id <id> <new-name>
+  #      (window IDs come from `aerospace list-windows --all`).
+  # SketchyBar reads workspace names from AeroSpace, so it needs no change.
   workspaces = {
     Q = "Mail";
     W = "Slack";
     E = "Obsidian";
     R = "Linear";
     T = "T";
-    A = "Hermes";
+    A = "Claude";
     S = "ChatGPT";
     D = "Browser";
     F = "Browser-work";
-    G = "Pen";
-    Z = "Z";
-    X = "X";
-    C = "C";
+    G = "Duet";
+    Z = "Gemini";
+    X = "Herdr";
+    C = "Rex";
     V = "Zed";
     B = "Terminal";
   };
@@ -146,13 +160,17 @@ in {
       on-window-detected = [
         (app_id_to_workspace "com.readdle.SparkDesktop.appstore" "Mail")
         (app_name_to_workspace "^YouTube Music$" "Mail")
+        (app_name_to_workspace "^Amazon Prime Music$" "Mail")
         (app_id_to_workspace "com.tinyspeck.slackmacgap" "Slack")
         (app_id_to_workspace "com.hnc.Discord" "Slack")
         (app_id_to_workspace "md.obsidian" "Obsidian")
         (app_id_to_workspace "com.linear" "Linear")
-        (app_id_to_workspace "com.nousresearch.hermes" "Hermes")
+        (app_id_to_workspace "com.anthropic.claudefordesktop" "Claude")
         (app_id_to_workspace "com.openai.codex" "ChatGPT")
-        (app_id_to_workspace "dev.pencil.desktop" "Pen")
+        (app_id_to_workspace "com.anthropic.aibo.macOS" "Duet")
+        (app_id_to_workspace "com.google.GeminiMacOS" "Gemini")
+        (app_id_to_workspace "dev.herdr.app" "Herdr")
+        (app_id_to_workspace "com.superlogical.rex" "Rex")
         (app_id_and_window_title_to_workspace "com.google.Chrome" "(private)" "Browser")
         (app_id_and_window_title_to_workspace "com.google.Chrome" "(work)" "Browser-work")
 
