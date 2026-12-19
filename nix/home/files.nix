@@ -7,6 +7,7 @@
 }: let
   link = config.lib.file.mkOutOfStoreSymlink;
   configDir = "${rootDir}/config";
+  scopeDir = "${config.home.homeDirectory}/workspace/herdr-scope";
 in {
   # ~/.config/* -> config/dot_config/*
   xdg.configFile = {
@@ -37,6 +38,18 @@ in {
     "herdr/plugins/config/choplin.quickselect/config.toml" = {
       source = link "${configDir}/dot_config/herdr/quickselect.toml";
     };
+    "herdr-app/keys.json" = {
+      source = link "${configDir}/dot_config/herdr-app/keys.json";
+      force = true;
+    };
+    "herdr-app/layouts/scope.json" = {
+      source = link "${scopeDir}/layouts/scope.json";
+      force = true;
+    };
+    # Link each custom mod as a directory so new files are visible immediately.
+    "herdr-app/mods/pane-history".source = link "${scopeDir}/mods/pane-history";
+    "herdr-app/mods/work-list".source = link "${scopeDir}/mods/work-list";
+    "herdr-app/mods/tab-bar".source = link "${scopeDir}/mods/tab-bar";
     "rex/init.lua".source = pkgs.replaceVars ../../config/dot_config/rex/init.lua {
       nix_codex_path = "${llm-agents.codex}/libexec/codex/bin/codex";
     };

@@ -79,8 +79,8 @@
     "cmd-right": "send:\u0005",
     "cmd-backspace": "send:\u0015"
   },
-  "layout:main-with-panel-keys": {
-    "cmd-y": "tabs-with-panel-keys.files",
-    "cmd-l": "tabs-with-panel-keys.changes"
+  "layout:scope": {
+    "cmd-y": "tab-bar.files",
+    "cmd-l": "tab-bar.changes"
   }
 }
