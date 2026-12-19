@@ -350,6 +350,22 @@
         "type": "github"
       }
     },
+    "herdr-scope": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797674799,
+        "narHash": "sha256-71fGC70osmPC//bAdVa4do5POI2nEWGab8snIGIcfWs=",
+        "owner": "choplin",
+        "repo": "herdr-scope",
+        "rev": "2fae534030b3db2f1fe77d1892bb4b8061a2724b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "choplin",
+        "repo": "herdr-scope",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -695,6 +711,7 @@
         "brew-nix": "brew-nix",
         "devshell": "devshell",
         "flake-parts": "flake-parts",
+        "herdr-scope": "herdr-scope",
         "home-manager": "home-manager",
         "llm-agents": "llm-agents",
         "neovim-nightly-overlay": "neovim-nightly-overlay",

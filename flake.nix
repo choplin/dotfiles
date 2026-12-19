@@ -39,6 +39,11 @@
       flake = false;
     };
 
+    herdr-scope = {
+      url = "github:choplin/herdr-scope";
+      flake = false;
+    };
+
     rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
 
     nixos-wsl = {

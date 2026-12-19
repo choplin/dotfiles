@@ -1,5 +1,7 @@
 {
   config,
+  inputs,
+  lib,
   llm-agents,
   pkgs,
   rootDir,
@@ -7,8 +9,19 @@
 }: let
   link = config.lib.file.mkOutOfStoreSymlink;
   configDir = "${rootDir}/config";
-  scopeDir = "${config.home.homeDirectory}/workspace/herdr-scope";
+  scopeDir = "${config.xdg.dataHome}/herdr-scope";
+  scopeRelease = "${config.xdg.dataHome}/herdr-scope-release";
 in {
+  xdg.dataFile."herdr-scope-release".source = inputs.herdr-scope.outPath;
+
+  # Developers can point herdr-scope at any local checkout with ln -sfn.
+  # A stable release link follows flake.lock updates across generations.
+  home.activation.linkHerdrScope = lib.hm.dag.entryAfter ["linkGeneration"] ''
+    if [ ! -e ${lib.escapeShellArg scopeDir} ]; then
+      run ln -sfn ${lib.escapeShellArg scopeRelease} ${lib.escapeShellArg scopeDir}
+    fi
+  '';
+
   # ~/.config/* -> config/dot_config/*
   xdg.configFile = {
     "broot".source = link "${configDir}/dot_config/broot";
