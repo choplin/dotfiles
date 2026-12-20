@@ -42,6 +42,7 @@
       "azooKey"
       "opendisplay"
       "jazzyalex/agent-sessions/agent-sessions"
+      "pasrom/meeting-transcriber/meeting-transcriber"
 
       # Apps we let self-update, installed as real writable bundles.
       #
