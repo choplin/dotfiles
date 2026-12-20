@@ -45,6 +45,7 @@
     ],
     "defaultMode": "auto"
   },
+  "model": "opus",
   "enableAllProjectMcpServers": true,
   "hooks": {
     "SessionStart": [
@@ -103,6 +104,12 @@
   "sandbox": {
     "enabled": true,
     "allowUnsandboxedCommands": true,
+    "network": {
+      "allowUnixSockets": [
+        "/nix/var/nix/daemon-socket/socket"
+      ],
+      "allowLocalBinding": true
+    },
     "filesystem": {
       "allowRead": [
         "~/.ssh",
@@ -110,12 +117,6 @@
         "~/.config/gcloud",
         "~/.azure"
       ]
-    },
-    "network": {
-      "allowUnixSockets": [
-        "/nix/var/nix/daemon-socket/socket"
-      ],
-      "allowLocalBinding": true
     },
     "excludedCommands": [
       "codex",
