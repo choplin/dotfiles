@@ -29,6 +29,8 @@
       "Bash(gh pr view:*)",
       "Bash(bun:*)",
       "Bash(gradle:*)",
+      "Bash(~/.config/agent-context/github-jira-sync:*)",
+      "Bash(/Users/aki/.config/agent-context/github-jira-sync:*)",
       "Edit(~/go/pkg/**)",
       "Edit(~/Library/Caches/go-build/**)",
       "Edit(~/.local/share/octa/**)",
