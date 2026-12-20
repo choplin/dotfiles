@@ -7,3 +7,12 @@ on_error = "warn"
 type = "link"
 paths = [".agents"]
 on_error = "warn"
+
+[[hooks.post-add]]
+type = "shell"
+run = '''
+if [ -n "${HC_TERMINAL_ID:-}" ] && command -v hc >/dev/null 2>&1; then
+  worktree=$(pwd -P) && hc label "$HC_TERMINAL_ID" "worktree=$worktree" --json >/dev/null
+fi
+'''
+on_error = "warn"
