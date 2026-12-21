@@ -79,6 +79,12 @@
     "cmd-right": "send:\u0005",
     "cmd-backspace": "send:\u0015"
   },
+  "mod:work-list": {
+    "tab": "work-list.cycle-group",
+    "shift-tab": "work-list.cycle-group-backward",
+    "ctrl-tab": "work-list.cycle-order",
+    "ctrl-shift-tab": "work-list.cycle-order-backward"
+  },
   "layout:scope": {
     "cmd-k": "work-list.pick-agent",
     "cmd-shift-k": "work-list.pick-blocked-agent",
