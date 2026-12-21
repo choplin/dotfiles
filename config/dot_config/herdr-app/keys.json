@@ -80,6 +80,10 @@
     "cmd-backspace": "send:\u0015"
   },
   "layout:scope": {
+    "cmd-k": "work-list.pick-agent",
+    "cmd-shift-k": "work-list.pick-blocked-agent",
+    "cmd-p": "work-list.pick-tab",
+    "cmd-o": "work-list.pick-space",
     "ctrl-shift-j": "work-list.next-space-first-tab",
     "ctrl-shift-k": "work-list.prev-space-first-tab",
     "cmd-y": "tab-bar.files",
