@@ -58,12 +58,12 @@
     "ctrl-7": "space.select:7",
     "ctrl-8": "space.select:8",
     "ctrl-9": "space.select:9",
-    "ctrl-shift-h": "tab.prev",
-    "ctrl-shift-l": "tab.next",
+    "ctrl-shift-h": "pane.go:left",
+    "ctrl-shift-l": "pane.go:right",
     "ctrl-shift-k": "space.prev",
     "ctrl-shift-j": "space.next",
-    "ctrl-shift-,": "agent.prev",
-    "ctrl-shift-m": "agent.next",
+    "ctrl-shift-,": "tab.prev",
+    "ctrl-shift-m": "tab.next",
     "cmd-shift-t": "tab.new"
   },
   "terminal": {
@@ -80,6 +80,8 @@
     "cmd-backspace": "send:\u0015"
   },
   "layout:scope": {
+    "ctrl-shift-j": "work-list.next-space-first-tab",
+    "ctrl-shift-k": "work-list.prev-space-first-tab",
     "cmd-y": "tab-bar.files",
     "cmd-l": "tab-bar.changes"
   }
