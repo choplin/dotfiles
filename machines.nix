@@ -16,6 +16,9 @@
     username = "aki";
     hostname = "H6-Flow";
     homeDirectory = "/home/aki";
+    homeModules = [
+      ./nix/home/linux/herdr-core.nix
+    ];
   };
   "minisforum" = {
     system = "x86_64-linux";
